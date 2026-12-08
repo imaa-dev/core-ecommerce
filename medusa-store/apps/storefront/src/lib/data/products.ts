@@ -59,7 +59,7 @@ export const listProducts = async ({
   const next = {
     ...(await getCacheOptions("products")),
   }
-
+  
   return sdk.client
     .fetch<{ products: HttpTypes.StoreProduct[]; count: number }>(
       `/store/products`,

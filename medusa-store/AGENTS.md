@@ -2,7 +2,7 @@
 
 ## Overview
 
-Medusa DTC Starter — a Turborepo workspace monorepo containing a Medusa backend (`@medusajs/medusa` latest, Node 20+, PostgreSQL 15+) and an optional storefront (Next.js, Tanstack, etc...).
+Medusa DTC Starter — a Turborepo workspace monorepo containing a Medusa v2 backend (`@dtc/backend`, `@medusajs/medusa` 2.21.2, Node `>=22.22.0`, pnpm `12.21.0`, PostgreSQL 16) and a Next.js 15 storefront (`@dtc/storefront`, Next 15.5.24, React 19.0.5).
 
 ## Directory Structure
 
@@ -21,20 +21,18 @@ Medusa DTC Starter — a Turborepo workspace monorepo containing a Medusa backen
 │   │       ├── modules/          # Custom modules (service + models + migrations)
 │   │       ├── subscribers/      # Event subscribers
 │   │       └── workflows/        # Workflows and workflow steps
-│   └── storefront/               # OPTIONAL storefront
+│   └── storefront/               # Next.js storefront (@dtc/storefront)
 ├── eslint.config.ts              # Root ESLint: @medusajs/eslint-plugin recommended
 ├── turbo.json                    # Task graph: build, dev, start, lint, test, seed
 ```
 
-**`apps/storefront` is optional and may not exist.** It is skipped when the user chooses not to install it. Before running any storefront command, referencing storefront files, or assuming a full-stack change is possible, check that `apps/storefront/` exists. If it doesn't, the project is backend-only — do not scaffold it or suggest it was deleted by mistake.
-
-Each app can have its own nested `AGENTS.md`; agents read the nearest one in the directory tree, so put app-specific context there rather than expanding this file.
+**Both apps exist in this repository**: `apps/backend` (Medusa v2) and `apps/storefront` (Next.js 15). Do not scaffold either one or suggest one was deleted by mistake. App-specific rules live in the nearest `AGENTS.md` (`apps/backend/AGENTS.md`, `apps/storefront/AGENTS.md`); agents read the nearest one in the directory tree, so put app-specific context there rather than expanding this file.
 
 ## Package Manager
 
 **The package manager is chosen at install time and is not fixed.** Detect it before running anything, in this order:
 
-1. The `packageManager` field in the root `package.json` (e.g. `"pnpm@10.11.1"`) — authoritative when present.
+1. The `packageManager` field in the root `package.json` (here `"pnpm@12.21.0"`) — authoritative when present.
 2. The lockfile at the repo root: `pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, `package-lock.json` → npm.
 
 ```bash
@@ -93,9 +91,22 @@ cd apps/backend && <pm> run test:unit -- -t "returns the cart"
 cd apps/backend
 <pm> exec medusa db:generate <module-name>   # generate migrations for a custom module
 <pm> exec medusa db:migrate                  # run migrations
-<pm> exec medusa user -e admin@test.com -p supersecret
-<pm> run backend:seed                        # from root; seeds initial data
+<pm> exec medusa user -e admin@test.com -p <password>
 ```
+
+### Seeds (run from `apps/backend`)
+
+- Base data lives in `src/migration-scripts/initial-data-seed.ts`.
+- Demo catalogue (50 published products, idempotent by handle):
+
+```bash
+cd apps/backend
+<pm> exec medusa exec ./src/scripts/seed-demo-products.ts
+```
+
+**Note:** the root script `backend:seed` (`turbo seed --filter=@dtc/backend`) is
+not wired up — `apps/backend/package.json` declares no `seed` script. Use the
+`medusa exec` command above instead.
 
 ## Medusa Skills & MCP Server
 
