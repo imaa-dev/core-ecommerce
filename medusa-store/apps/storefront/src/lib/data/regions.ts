@@ -35,13 +35,25 @@ export const retrieveRegion = async (id: string) => {
 const regionMap = new Map<string, HttpTypes.StoreRegion>()
 
 export const getRegion = async (countryCode: string) => {
+  console.log("[getRegion] countryCode:", countryCode)
+  console.log("[getRegion] cache:", [...regionMap.keys()])
+
   if (regionMap.has(countryCode)) {
+    console.log("[getRegion] encontrado en cache")
     return regionMap.get(countryCode)
   }
 
+  console.log("[getRegion] consultando regiones...")
   const regions = await listRegions()
 
+  console.log("[getRegion] regiones recibidas:", regions?.map((r) => ({
+    id: r.id,
+    name: r.name,
+    countries: r.countries?.map((c) => c.iso_2),
+  })))
+
   if (!regions) {
+    console.log("[getRegion] no se recibieron regiones")
     return null
   }
 
@@ -51,9 +63,9 @@ export const getRegion = async (countryCode: string) => {
     })
   })
 
-  const region = countryCode
-    ? regionMap.get(countryCode)
-    : regionMap.get("us")
+  const region = regionMap.get(countryCode)
+
+  console.log("[getRegion] resultado:", region?.id ?? null)
 
   return region
 }

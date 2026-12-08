@@ -14,7 +14,7 @@ export default async function StorePage(props: {
 }) {
   const { countryCode } = await props.params
   const region = await getRegion(countryCode)
-
+  console.log("region", region)
   if (!region) {
     notFound()
   }
